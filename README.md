@@ -1,0 +1,87 @@
+# Claude Code setup
+
+My personal [Claude Code](https://claude.com/claude-code) configuration: global instructions, settings, plugins, skills, a custom agent, and an optional bridge that gets a second-opinion code review from GPT through [Pi](https://www.npmjs.com/package/@earendil-works/pi-coding-agent).
+
+## Quick start
+
+Requires Node.js 22+ and Git. Claude Code should already be installed and signed in.
+
+```bash
+git clone https://github.com/Shrxmy/claude-code-setup.git
+cd claude-code-setup
+node install.mjs
+```
+
+Restart Claude Code, then check `/plugin`, `/skills` and `/mcp`.
+
+The installer is safe to re-run:
+
+- Files it replaces (`CLAUDE.md`, `settings.json`, etc.) are backed up first as `<file>.bak-<timestamp>`.
+- `settings.json` is **merged**, not overwritten. Your hooks, permissions and other keys stay; this repo's values win only where both set the same key.
+- Skill folders you already have are skipped.
+
+## What's included
+
+| Path | Installs to | What it is |
+| --- | --- | --- |
+| `claude/CLAUDE.md` | `~/.claude/CLAUDE.md` | Global instructions. Imports `~/.pi/agent/AGENTS.md` and adapts it to Claude Code. |
+| `pi/AGENTS.md` | `~/.pi/agent/AGENTS.md` | Shared coding preferences (also used by Pi, harmless without it). |
+| `claude/settings.json` | `~/.claude/settings.json` | Opus, high effort, plugins, marketplaces, and the pi-review tool permissions. |
+| `claude/agents/gpt-reviewer.md` | `~/.claude/agents/` | Subagent that requests one GPT review via the pi-review MCP server. |
+| `skills/` | `~/.claude/skills/` | 22 skills (API design, refactoring, data/ML, docs, security audit, …). |
+| `integrations/pi-review/` | `~/.pi/agent/integrations/claude-code/` | Optional MCP bridge for GPT reviews (see below). |
+
+### Plugins
+
+Installed automatically when the `claude` CLI is on your PATH:
+
+| Plugin | Source |
+| --- | --- |
+| superpowers | [obra/superpowers-marketplace](https://github.com/obra/superpowers-marketplace) |
+| ponytail | [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail) |
+| humanizer | [blader/humanizer](https://github.com/blader/humanizer) |
+| academic-research-skills | [Imbad0202/academic-research-skills](https://github.com/Imbad0202/academic-research-skills) |
+
+Not bundled, install separately if you want them:
+
+- `microsoft-foundry` skill: `npx skills add microsoft/azure-skills`
+- `sanity-best-practices` skill: published by Sanity
+
+## Optional: GPT second-opinion reviews
+
+`CLAUDE.md` tells Claude to get one independent GPT review before finishing substantial changes (auth, data, APIs, multi-file refactors). This needs:
+
+1. [Pi](https://www.npmjs.com/package/@earendil-works/pi-coding-agent) installed globally and logged in to the `openai-codex` provider (uses your ChatGPT plan allowance).
+2. Then:
+
+   ```bash
+   node install.mjs --with-gpt-review
+   # if Pi isn't found automatically:
+   node install.mjs --with-gpt-review --pi-cli /path/to/pi-coding-agent/dist/bundle/cli.js
+   ```
+
+This copies the bridge, writes its `config.json`, installs its dependencies and registers the `pi-review` MCP server at user scope.
+
+Without it, Claude says the GPT review did not complete and does a Claude-only review instead. If you don't want that behaviour, delete the GPT bullets from `~/.claude/CLAUDE.md`.
+
+The bridge only sends the code snapshot Claude passes it. The GPT side runs with no tools, file access or shell, and nothing GPT outputs is executed. It is **not** a secret scanner, so never pass it credentials.
+
+## Not included
+
+Machine-specific or private files are left out on purpose: credentials, `~/.claude.json`, history, sessions, caches, project memories, `settings.local.json`, and the `herdr` SessionStart hook (it's installed by herdr itself).
+
+## Tests
+
+```bash
+node --test test/install.test.mjs
+# bridge (after installing it; one test reads the installed config.json)
+cd ~/.pi/agent/integrations/claude-code && pnpm install && pnpm test
+```
+
+## Uninstall
+
+Restore the `*.bak-<timestamp>` files the installer created, delete the skill folders you don't want from `~/.claude/skills/`, and run `claude mcp remove pi-review --scope user` if you installed the bridge.
+
+## Licenses
+
+Bundled third-party skills keep their own licenses (for example, `vibe-security` is MIT by Chris Raroque, as noted in its `SKILL.md`). Plugins are installed from their upstream repos.
