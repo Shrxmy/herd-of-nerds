@@ -53,6 +53,12 @@ function has(cmd) {
 function installSettings() {
   const file = path.join(claudeDir, "settings.json");
   const ours = JSON.parse(fs.readFileSync(path.join(repo, "claude", "settings.json"), "utf8"));
+  if (win) {
+    // The status line needs PowerShell 7 and oh-my-posh; the script prints nothing if oh-my-posh is missing.
+    const script = path.join(claudeDir, "claude-statusline.ps1").replace(/\\/g, "/");
+    const command = `pwsh -NoProfile -ExecutionPolicy Bypass -File "${script}"`;
+    ours.statusLine = { type: "command", command, padding: 0, refreshInterval: 2 };
+  }
   const current = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : {};
   backup(file);
   fs.writeFileSync(file, JSON.stringify(merge(current, ours), null, 2) + "\n");
@@ -142,6 +148,11 @@ function main() {
   installFile("claude/CLAUDE.md", path.join(claudeDir, "CLAUDE.md"));
   installFile("claude/agents/gpt-reviewer.md", path.join(claudeDir, "agents", "gpt-reviewer.md"));
   installFile("pi/AGENTS.md", path.join(piDir, "AGENTS.md"));
+  installFile("claude/themes/retro-clean.json", path.join(claudeDir, "themes", "retro-clean.json"));
+  if (win) {
+    installFile("claude/claude-statusline.ps1", path.join(claudeDir, "claude-statusline.ps1"));
+    installFile("claude/claude-teal.omp.json", path.join(claudeDir, "claude-teal.omp.json"));
+  }
   console.log("Settings:");
   const settings = installSettings();
   console.log("Skills:");
