@@ -26,7 +26,9 @@ The installer is safe to re-run:
 | --- | --- | --- |
 | `claude/CLAUDE.md` | `~/.claude/CLAUDE.md` | Global instructions. Imports `~/.pi/agent/AGENTS.md` and adapts it to Claude Code. |
 | `pi/AGENTS.md` | `~/.pi/agent/AGENTS.md` | Shared coding preferences (also used by Pi, harmless without it). |
-| `claude/settings.json` | `~/.claude/settings.json` | Opus, high effort, plugins, marketplaces, and the pi-review tool permissions. |
+| `claude/settings.json` | `~/.claude/settings.json` | Opus, high effort, plugins, marketplaces, theme, env vars (mouse clicks and alternate screen off), and the pi-review tool permissions. |
+| `claude/themes/retro-clean.json` | `~/.claude/themes/` | Custom "Retro Clean" color theme (warm dark palette). |
+| `claude/claude-statusline.ps1`, `claude/claude-teal.omp.json` | `~/.claude/` | **Windows only.** Two-line status line: folder, git branch, model, effort, context gauge and cost. Needs PowerShell 7 (`pwsh`) and [oh-my-posh](https://ohmyposh.dev) (`winget install JanDeDobbeleer.OhMyPosh`). |
 | `claude/agents/gpt-reviewer.md` | `~/.claude/agents/` | Subagent that requests one GPT review via the pi-review MCP server. |
 | `skills/` | `~/.claude/skills/` | 22 skills (API design, refactoring, data/ML, docs, security audit, …). |
 | `integrations/pi-review/` | `~/.pi/agent/integrations/claude-code/` | Optional MCP bridge for GPT reviews (see below). |
@@ -46,6 +48,7 @@ Not bundled, install separately if you want them:
 
 - `microsoft-foundry` skill: `npx skills add microsoft/azure-skills`
 - `sanity-best-practices` skill: published by Sanity
+- [REA](https://github.com/morluto/rea) (reverse engineering of binaries, apps and web bundles): `npx rea-agents setup` registers its `rea` MCP server and installs its `reverse-engineer-anything` skill
 
 ## Optional: GPT second-opinion reviews
 

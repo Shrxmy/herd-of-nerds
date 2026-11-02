@@ -48,7 +48,11 @@
     }
   },
   "autoUpdatesChannel": "latest",
-  "theme": "auto",
+  "theme": "custom:retro-clean",
+  "env": {
+    "CLAUDE_CODE_DISABLE_MOUSE_CLICKS": "1",
+    "CLAUDE_CODE_DISABLE_ALTERNATE_SCREEN": "1"
+  },
   "preferredNotifChannel": "terminal_bell",
   "modelSettings": {
     "claude-opus-5-5": {
