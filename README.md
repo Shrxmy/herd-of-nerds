@@ -30,7 +30,7 @@ The installer is safe to re-run:
 | `claude/themes/retro-clean.json` | `~/.claude/themes/` | Custom "Retro Clean" color theme (warm dark palette). |
 | `claude/claude-statusline.ps1`, `claude/claude-teal.omp.json` | `~/.claude/` | **Windows only.** Two-line status line: folder, git branch, model, effort, context gauge and cost. Needs PowerShell 7 (`pwsh`) and [oh-my-posh](https://ohmyposh.dev) (`winget install JanDeDobbeleer.OhMyPosh`). |
 | `claude/agents/gpt-reviewer.md` | `~/.claude/agents/` | Subagent that requests one GPT review via the pi-review MCP server. |
-| `skills/` | `~/.claude/skills/` | 22 skills (API design, refactoring, data/ML, docs, security audit, …). |
+| `skills/` | `~/.claude/skills/` | 23 skills (API design, refactoring, data/ML, docs, security audit, UI polish, …). |
 | `integrations/pi-review/` | `~/.pi/agent/integrations/claude-code/` | Optional MCP bridge for GPT reviews (see below). |
 
 ### Plugins
@@ -87,4 +87,4 @@ Restore the `*.bak-<timestamp>` files the installer created, delete the skill fo
 
 ## Licenses
 
-Bundled third-party skills keep their own licenses (for example, `vibe-security` is MIT by Chris Raroque, as noted in its `SKILL.md`). Plugins are installed from their upstream repos.
+Bundled third-party skills keep their own licenses (for example, `vibe-security` is MIT by Chris Raroque, as noted in its `SKILL.md`, and [`unslop`](https://github.com/heydamir/unslop) is CC BY 4.0 by Damir Sokolovsky, with its `LICENSE` included). Plugins are installed from their upstream repos.
