@@ -2,6 +2,7 @@
 // Installs this Claude Code setup for the current user.
 // Usage: node install.mjs [--with-gpt-review] [--pi-cli <path to pi cli.js>]
 // Existing files are backed up as <file>.bak-<timestamp>; existing skill folders are left alone.
+// Shared skills go to ~/.agents/skills; ~/.claude/skills/<name> and ~/.pi/agent/skills link to it.
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -66,17 +67,35 @@ function installSettings() {
   return ours;
 }
 
-function installSkills() {
-  const dest = path.join(claudeDir, "skills");
-  fs.mkdirSync(dest, { recursive: true });
-  for (const name of fs.readdirSync(path.join(repo, "skills"))) {
-    const target = path.join(dest, name);
-    if (fs.existsSync(target)) {
-      console.log(`  skipped skill ${name} (already exists)`);
-      continue;
-    }
-    fs.cpSync(path.join(repo, "skills", name), target, { recursive: true });
-    console.log(`  installed skill ${name}`);
+const lexists = (p) => { try { fs.lstatSync(p); return true; } catch { return false; } };
+// Directory links: junctions on Windows (no admin needed); the type is ignored elsewhere.
+const link = (target, at) => fs.symlinkSync(target, at, "junction");
+
+// Shared skills live once in `hub` (~/.agents/skills, read natively by agy/opencode/codex); Claude and pi link to it.
+// Claude-only skills (claudeSrc) are copied into Claude's folder. Anything that already exists is left alone.
+export function installSkills(d, log = console.log) {
+  fs.mkdirSync(d.hub, { recursive: true });
+  fs.mkdirSync(d.claudeSkills, { recursive: true });
+  for (const name of fs.readdirSync(d.sharedSrc)) {
+    const inHub = path.join(d.hub, name);
+    if (lexists(inHub)) log(`  skipped skill ${name} (already in ${d.hub})`);
+    else { fs.cpSync(path.join(d.sharedSrc, name), inHub, { recursive: true }); log(`  installed skill ${name}`); }
+    const inClaude = path.join(d.claudeSkills, name);
+    if (lexists(inClaude)) continue;
+    link(inHub, inClaude);
+  }
+  for (const name of fs.existsSync(d.claudeSrc) ? fs.readdirSync(d.claudeSrc) : []) {
+    const target = path.join(d.claudeSkills, name);
+    if (lexists(target)) { log(`  skipped Claude skill ${name} (already exists)`); continue; }
+    fs.cpSync(path.join(d.claudeSrc, name), target, { recursive: true });
+    log(`  installed Claude skill ${name}`);
+  }
+  if (!lexists(d.piSkills)) {
+    fs.mkdirSync(path.dirname(d.piSkills), { recursive: true });
+    link(d.hub, d.piSkills);
+    log(`  linked ${d.piSkills} -> ${d.hub}`);
+  } else if (!fs.lstatSync(d.piSkills).isSymbolicLink()) {
+    log(`  left ${d.piSkills} as is; add "${d.hub}" to pi's skills setting to share skills with pi`);
   }
 }
 
@@ -156,7 +175,13 @@ function main() {
   console.log("Settings:");
   const settings = installSettings();
   console.log("Skills:");
-  installSkills();
+  installSkills({
+    sharedSrc: path.join(repo, "skills"),
+    claudeSrc: path.join(repo, "claude", "skills"),
+    hub: path.join(home, ".agents", "skills"),
+    claudeSkills: path.join(claudeDir, "skills"),
+    piSkills: path.join(piDir, "skills"),
+  });
   console.log("Plugins:");
   installPlugins(settings);
   if (process.argv.includes("--with-gpt-review")) {
