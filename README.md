@@ -30,7 +30,7 @@ The installer is safe to re-run:
 | `claude/themes/retro-clean.json` | `~/.claude/themes/` | Custom "Retro Clean" color theme (warm dark palette). |
 | `claude/claude-statusline.ps1`, `claude/claude-teal.omp.json` | `~/.claude/` | **Windows only.** Two-line status line: folder, git branch, model, effort, context gauge and cost. Needs PowerShell 7 (`pwsh`) and [oh-my-posh](https://ohmyposh.dev) (`winget install JanDeDobbeleer.OhMyPosh`). |
 | `claude/agents/gpt-reviewer.md` | `~/.claude/agents/` | Subagent that requests one GPT review via the pi-review MCP server. |
-| `skills/` | `~/.agents/skills/` | 24 shared skills (API design, refactoring, data/ML, docs, security audit, UI polish, `/summon`, …), kept in one folder that every agent can use (see below). |
+| `skills/` | `~/.agents/skills/` | 26 shared skills (API design, refactoring, data/ML, docs, security audit, UI polish, humanizer, Microsoft Foundry, reverse engineering, `/summon`, …), kept in one folder that every agent can use (see below). |
 | `integrations/pi-review/` | `~/.pi/agent/integrations/claude-code/` | Optional MCP bridge for GPT reviews (see below). |
 
 ### Plugins
@@ -44,15 +44,13 @@ Installed automatically when the `claude` CLI is on your PATH:
 | humanizer | [blader/humanizer](https://github.com/blader/humanizer) |
 | academic-research-skills | [Imbad0202/academic-research-skills](https://github.com/Imbad0202/academic-research-skills) |
 
-Not bundled, install separately if you want them:
+The `reverse-engineer-anything` skill is bundled, but it drives [REA](https://github.com/morluto/rea)'s MCP server: run `npx rea-agents setup` to register it.
 
-- `microsoft-foundry` skill: `npx skills add microsoft/azure-skills`
-- `sanity-best-practices` skill: published by Sanity
-- [REA](https://github.com/morluto/rea) (reverse engineering of binaries, apps and web bundles): `npx rea-agents setup` registers its `rea` MCP server and installs its `reverse-engineer-anything` skill
+Not bundled: the `sanity-best-practices` skill (published by Sanity); install it separately if you want it.
 
 ### One skills folder for every agent
 
-Shared skills are installed once into `~/.agents/skills`, which agy and opencode read natively. `~/.claude/skills/<name>` links to each one, and `~/.pi/agent/skills` links to the whole folder (if you don't already have one). Add or edit a skill in `~/.agents/skills` and every tool sees it.
+Shared skills are installed once into `~/.agents/skills`, which agy and opencode read natively. `~/.claude/skills/<name>` links to each one, and `~/.pi/agent/skills` links to the whole folder (if you don't already have one). Add or edit a skill in `~/.agents/skills` and every tool sees it. The one exception is `humanizer`: Claude already gets it from the humanizer plugin (`/humanizer:humanizer`), so it isn't linked into `~/.claude/skills`. The copy in `~/.agents/skills` is for the other agents.
 
 ## /summon: one agent as the brain, others as the hands
 
@@ -100,4 +98,4 @@ Restore the `*.bak-<timestamp>` files the installer created, delete the skill fo
 
 ## Licenses
 
-Bundled third-party skills keep their own licenses (for example, `vibe-security` is MIT by Chris Raroque, as noted in its `SKILL.md`, and [`unslop`](https://github.com/heydamir/unslop) is CC BY 4.0 by Damir Sokolovsky, with its `LICENSE` included). Plugins are installed from their upstream repos.
+Bundled third-party skills keep their own licenses (for example, `vibe-security` is MIT by Chris Raroque, as noted in its `SKILL.md`, [`unslop`](https://github.com/heydamir/unslop) is CC BY 4.0 by Damir Sokolovsky, with its `LICENSE` included, [`humanizer`](https://github.com/blader/humanizer) is MIT by Siqi Chen, with its `LICENSE` included, `microsoft-foundry` is MIT by Microsoft ([microsoft/azure-skills](https://github.com/microsoft/azure-skills)), and `reverse-engineer-anything` is MIT from [morluto/rea](https://github.com/morluto/rea)). Plugins are installed from their upstream repos.
