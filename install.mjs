@@ -81,7 +81,8 @@ export function installSkills(d, log = console.log) {
     if (lexists(inHub)) log(`  skipped skill ${name} (already in ${d.hub})`);
     else { fs.cpSync(path.join(d.sharedSrc, name), inHub, { recursive: true }); log(`  installed skill ${name}`); }
     const inClaude = path.join(d.claudeSkills, name);
-    if (lexists(inClaude)) continue;
+    // Claude already gets these from a plugin (e.g. /humanizer:humanizer); a second copy would show up twice.
+    if (lexists(inClaude) || d.claudeViaPlugin?.includes(name)) continue;
     link(inHub, inClaude);
   }
   for (const name of fs.existsSync(d.claudeSrc) ? fs.readdirSync(d.claudeSrc) : []) {
@@ -181,6 +182,7 @@ function main() {
     hub: path.join(home, ".agents", "skills"),
     claudeSkills: path.join(claudeDir, "skills"),
     piSkills: path.join(piDir, "skills"),
+    claudeViaPlugin: ["humanizer"],
   });
   console.log("Plugins:");
   installPlugins(settings);

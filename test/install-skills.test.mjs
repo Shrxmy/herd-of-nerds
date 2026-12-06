@@ -35,6 +35,14 @@ test("shared skills go to the hub and Claude/pi link to it; Claude-only skills s
   assert.ok(!fs.existsSync(path.join(d.hub, "summon")));
 });
 
+test("skills Claude gets from a plugin go to the hub but are not linked into Claude", () => {
+  const { d } = setup();
+  installSkills({ ...d, claudeViaPlugin: ["b"] }, quiet);
+  assert.ok(fs.existsSync(path.join(d.hub, "b", "SKILL.md")));
+  assert.ok(!fs.existsSync(path.join(d.claudeSkills, "b")));
+  assert.equal(real(path.join(d.claudeSkills, "a")), real(path.join(d.hub, "a")));
+});
+
 test("existing folders are left alone and re-running is safe", () => {
   const { d } = setup();
   fs.mkdirSync(path.join(d.claudeSkills, "b"), { recursive: true });

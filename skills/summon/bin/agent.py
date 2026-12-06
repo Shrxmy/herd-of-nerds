@@ -60,7 +60,7 @@ def workspace():
 
 def winpath(p):
     """Absolute native path. On Windows: accepts /c/... (Git Bash) paths and expands 8.3 short names
-    (e.g. C:\Users\LONGNA~1), because agy's trusted-folder check compares the exact text."""
+    (like LONGNA~1), because agy's trusted-folder check compares the exact text."""
     if os.name != "nt":
         return str(Path(p).resolve())
     if p.startswith("/") and len(p) > 2 and p[2] == "/":
