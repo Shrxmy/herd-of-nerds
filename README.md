@@ -30,8 +30,7 @@ The installer is safe to re-run:
 | `claude/themes/retro-clean.json` | `~/.claude/themes/` | Custom "Retro Clean" color theme (warm dark palette). |
 | `claude/claude-statusline.ps1`, `claude/claude-teal.omp.json` | `~/.claude/` | **Windows only.** Two-line status line: folder, git branch, model, effort, context gauge and cost. Needs PowerShell 7 (`pwsh`) and [oh-my-posh](https://ohmyposh.dev) (`winget install JanDeDobbeleer.OhMyPosh`). |
 | `claude/agents/gpt-reviewer.md` | `~/.claude/agents/` | Subagent that requests one GPT review via the pi-review MCP server. |
-| `skills/` | `~/.agents/skills/` | 23 shared skills (API design, refactoring, data/ML, docs, security audit, UI polish, …), kept in one folder that every agent can use (see below). |
-| `claude/skills/summon/` | `~/.claude/skills/summon/` | `/summon`: Claude plans and reviews while other coding agents do the work in [herdr](https://herdr.dev) panes (see below). |
+| `skills/` | `~/.agents/skills/` | 24 shared skills (API design, refactoring, data/ML, docs, security audit, UI polish, `/summon`, …), kept in one folder that every agent can use (see below). |
 | `integrations/pi-review/` | `~/.pi/agent/integrations/claude-code/` | Optional MCP bridge for GPT reviews (see below). |
 
 ### Plugins
@@ -53,15 +52,15 @@ Not bundled, install separately if you want them:
 
 ### One skills folder for every agent
 
-Shared skills are installed once into `~/.agents/skills`, which agy and opencode read natively. `~/.claude/skills/<name>` links to each one, and `~/.pi/agent/skills` links to the whole folder (if you don't already have one). Add or edit a skill in `~/.agents/skills` and every tool sees it. Skills that only make sense in Claude Code (like `/summon`) stay in `~/.claude/skills`.
+Shared skills are installed once into `~/.agents/skills`, which agy and opencode read natively. `~/.claude/skills/<name>` links to each one, and `~/.pi/agent/skills` links to the whole folder (if you don't already have one). Add or edit a skill in `~/.agents/skills` and every tool sees it.
 
-## /summon: Claude as the brain, other agents as the hands
+## /summon: one agent as the brain, others as the hands
 
-`/summon build <what> in <folder>` makes Claude plan the work, write a tight brief per task, and hand each task to the cheapest agent that can do it well, each in its own [herdr](https://herdr.dev) pane named after a summon (Ifrit, Shiva, Ramuh, Carbuncle, …). Claude waits on herdr's state events instead of watching, reviews every diff, re-runs the checks, and only then commits the task. Failed work is sent back once, then escalated (more effort, then a stronger model), then brought to you.
+`/summon build <what> in <folder>` works from any agent that can run shell commands: Claude Code, pi, agy (Gemini), opencode. The agent you ask becomes the Summoner. It plans the work, writes a short brief per task, and hands each task to the cheapest agent that can do it well. Each of those agents runs in its own [herdr](https://herdr.dev) tab, opened in the background in your current workspace and named after a summon (Ifrit, Shiva, Ramuh, Carbuncle, …). The Summoner waits on herdr's state events instead of watching, reviews every diff, re-runs the checks, and only then commits the task. Failed work is sent back once, then escalated (more effort, then a stronger model), then brought to you.
 
-- **Tiers** in `roster.toml`: `free` (opencode's free models) → `light`/`normal`/`heavy`/`max` (agy, Gemini Flash → Neon). You can pin any task: `/summon … Ifrit on heavy, rest is your call`.
-- **Safety:** agents run unattended, so briefs forbid git/deploy/credentials and limit each agent to its files; `bin/scope.sh` commits or rolls back only a task's own paths, and `/summon` stops if your project has uncommitted changes or is on `main`/`master`.
-- **Needs:** herdr, Python 3.11+, git (Git Bash on Windows), and the harness CLIs you list in `roster.toml`. Check a harness with `bash bin/smoke.sh <kind> [--env K=V] -- <args>`.
+- **Tiers** in `roster.toml`: `free` (opencode's free models) → `light`/`normal`/`heavy`/`max` (agy, Gemini 4 Neon from low to xhigh effort). You can pin any task: `/summon … Ifrit on heavy, rest is your call`. Edit the roster to match the subscriptions you have, and check an entry with `python -I bin/agent.py smoke <tier>`.
+- **Safety:** agents run unattended, so briefs forbid git/deploy/credentials and limit each agent to its files; `bin/scope.py` commits or rolls back only a task's own paths, and `/summon` stops if your project has uncommitted changes or is on `main`/`master`.
+- **Needs:** herdr running, Python 3.11+, git, and the harness CLIs in `roster.toml`. Every helper is a Python script, so it works the same from bash, PowerShell or cmd.
 
 ## Optional: GPT second-opinion reviews
 
@@ -90,7 +89,7 @@ Machine-specific or private files are left out on purpose: credentials, `~/.clau
 
 ```bash
 node --test test/install.test.mjs test/install-skills.test.mjs
-bash claude/skills/summon/tests/scope_test.sh
+python -m unittest discover -s skills/summon/tests
 # bridge (after installing it; one test reads the installed config.json)
 cd ~/.pi/agent/integrations/claude-code && pnpm install && pnpm test
 ```
