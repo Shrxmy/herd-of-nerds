@@ -1,14 +1,14 @@
-# Claude Code setup
+# herd-of-nerds
 
-My personal [Claude Code](https://claude.com/claude-code) configuration: global instructions, settings, plugins, skills, a custom agent, and an optional bridge that gets a second-opinion code review from GPT through [Pi](https://www.npmjs.com/package/@earendil-works/pi-coding-agent).
+The main setup for all my coding agents. Every agent (Claude Code, [pi](https://github.com/Shrxmy/my-pi-configs), agy, opencode) shares the same skills and `AGENTS.md`, and the rest is my [Claude Code](https://claude.com/claude-code) configuration: global instructions, settings, plugins, skills, a custom agent, and an optional bridge that gets a second-opinion code review from GPT through [Pi](https://www.npmjs.com/package/@earendil-works/pi-coding-agent).
 
 ## Quick start
 
 Requires Node.js 22+ and Git. Claude Code should already be installed and signed in.
 
 ```bash
-git clone https://github.com/Shrxmy/claude-code-setup.git
-cd claude-code-setup
+git clone https://github.com/Shrxmy/herd-of-nerds.git
+cd herd-of-nerds
 node install.mjs
 ```
 
