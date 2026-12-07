@@ -1,11 +1,5 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-settings.json",
-  "permissions": {
-    "allow": [
-      "mcp__pi-review__review_code",
-      "mcp__pi-review__review_status"
-    ]
-  },
   "model": "opus",
   "enabledPlugins": {
     "humanizer@humanizer": true,
