@@ -1,6 +1,6 @@
 # herd-of-nerds
 
-the brains half of my setup: one place for the skills, instructions and config my coding agents share. claude code, [pi](https://github.com/Shrxmy/my-pi-configs), agy and opencode all read the same skills and `AGENTS.md` from here. the rest is my [claude code](https://claude.com/claude-code) config, plus an optional bridge that gets claude a second-opinion code review from gpt through [pi](https://www.npmjs.com/package/@earendil-works/pi-coding-agent).
+the brains half of my setup: one place for the skills, instructions and config my coding agents share. claude code, [pi](https://github.com/Shrxmy/my-pi-configs), agy and opencode all read the same skills and `AGENTS.md` from here. the rest is my [claude code](https://claude.com/claude-code) config.
 
 ## install
 
@@ -24,12 +24,10 @@ it's safe to run again:
 
 - **instructions** (`claude/CLAUDE.md` → `~/.claude/CLAUDE.md`): imports `~/.pi/agent/AGENTS.md` and adapts it to claude code
 - **shared coding preferences** (`pi/AGENTS.md` → `~/.pi/agent/AGENTS.md`): pi uses it too, and it's harmless if you don't have pi
-- **settings** (`claude/settings.json` → `~/.claude/settings.json`): opus, high effort, plugins, marketplaces, theme, env vars (mouse clicks and alternate screen off), and the pi-review tool permissions
+- **settings** (`claude/settings.json` → `~/.claude/settings.json`): opus, high effort, plugins, marketplaces, theme and env vars (mouse clicks and alternate screen off)
 - **theme** (`claude/themes/retro-clean.json` → `~/.claude/themes/`): retro clean, a warm dark palette
 - **status line** (`claude/claude-statusline.ps1`, `claude/claude-teal.omp.json` → `~/.claude/`): windows only. two lines with folder, git branch, model, effort, a context gauge and cost. needs powershell 7 (`pwsh`) and [oh-my-posh](https://ohmyposh.dev) (`winget install JanDeDobbeleer.OhMyPosh`)
-- **gpt-reviewer agent** (`claude/agents/gpt-reviewer.md` → `~/.claude/agents/`): a subagent that asks for one gpt review through the pi-review mcp server
-- **skills** (`skills/` → `~/.agents/skills/`): 26 of them (api design, refactoring, data/ml, docs, security audits, ui polish, humanizer, microsoft foundry, reverse engineering, `/summon`, …), in one folder every agent can use
-- **pi-review bridge** (`integrations/pi-review/` → `~/.pi/agent/integrations/claude-code/`): optional, see below
+- **skills** (`skills/` → `~/.agents/skills/`): 26 of them (api design, refactoring, data/ml, docs, security audits, ui polish, humanizer, microsoft foundry, reverse engineering, `/summon`, `/moogle-review`, …), in one folder every agent can use
 
 ### plugins
 
@@ -60,24 +58,13 @@ the summoner waits on herdr's state events instead of watching, reviews every di
 - **safety**: the agents run unattended, so their briefs forbid git, deploys and credentials and keep each agent to its own files. `bin/scope.py` commits or rolls back only a task's own paths, and `/summon` stops if your project has uncommitted changes or is on `main`/`master`
 - **needs**: herdr running, python 3.11+, git, and the harness clis in `roster.toml`. every helper is a python script, so it works the same from bash, powershell or cmd
 
-## gpt reviews (optional)
+## /moogle-review
 
-`CLAUDE.md` tells claude to get one independent gpt review before finishing big changes (auth, data, apis, multi-file refactors). for that you need:
+a moogle carries your change to another model and brings back a code review. any harness, any model: `/moogle-review using gemini 4 neon on high using agy`. it works with agy, opencode, pi, claude and codex (codex is untested, i don't have the sub).
 
-1. [pi](https://www.npmjs.com/package/@earendil-works/pi-coding-agent) installed globally and logged in to the `openai-codex` provider (it uses your chatgpt plan allowance)
-2. then:
+the reviewer runs in print mode in an empty temp folder with its tools off where the harness lets me (agy gets a sandboxed terminal instead), so it only sees the snapshot you send. it's **not** a secret scanner though, so never send it credentials.
 
-   ```bash
-   node install.mjs --with-gpt-review
-   # if Pi isn't found automatically:
-   node install.mjs --with-gpt-review --pi-cli /path/to/pi-coding-agent/dist/bundle/cli.js
-   ```
-
-that copies the bridge, writes its `config.json`, installs its dependencies and registers the `pi-review` mcp server at user scope.
-
-without it, claude says the gpt review didn't complete and does a claude-only review instead. if you don't want that, delete the gpt bullets from `~/.claude/CLAUDE.md`.
-
-the bridge only sends the code snapshot claude gives it. the gpt side gets no tools, file access or shell, and nothing it says gets executed. it's **not** a secret scanner though, so never pass it credentials.
+`CLAUDE.md` also has claude ask for one automatic review before finishing big changes (auth, data, apis, multi-file refactors). if you don't name a reviewer it uses `agy gemini-4-neon` on high. if the review fails it says so instead of quietly trying another model.
 
 ## not in here
 
@@ -88,13 +75,12 @@ machine-specific and private stuff stays out on purpose: credentials, `~/.claude
 ```bash
 node --test test/install.test.mjs test/install-skills.test.mjs
 python -m unittest discover -s skills/summon/tests
-# bridge (after installing it; one test reads the installed config.json)
-cd ~/.pi/agent/integrations/claude-code && pnpm install && pnpm test
+python -m unittest discover -s skills/moogle-review/tests
 ```
 
 ## uninstall
 
-restore the `*.bak-<timestamp>` files the installer made, delete the skill folders you don't want from `~/.agents/skills/` along with their links in `~/.claude/skills/` (and the `~/.pi/agent/skills` link if the installer made it), and run `claude mcp remove pi-review --scope user` if you installed the bridge.
+restore the `*.bak-<timestamp>` files the installer made, delete the skill folders you don't want from `~/.agents/skills/` along with their links in `~/.claude/skills/` (and the `~/.pi/agent/skills` link if the installer made it).
 
 ## credits
 

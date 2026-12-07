@@ -1,4 +1,2 @@
 node_modules/
-integrations/pi-review/config.json
-integrations/pi-review/test/.tmp-*/
 *.bak-*
