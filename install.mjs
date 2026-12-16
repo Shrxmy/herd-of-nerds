@@ -59,6 +59,10 @@ function installSettings() {
     const script = path.join(claudeDir, "claude-statusline.ps1").replace(/\\/g, "/");
     const command = `pwsh -NoProfile -ExecutionPolicy Bypass -File "${script}"`;
     ours.statusLine = { type: "command", command, padding: 0, refreshInterval: 2 };
+  } else {
+    // POSIX twin for Linux/macOS; prints nothing if oh-my-posh isn't installed.
+    const script = path.join(claudeDir, "claude-statusline.sh");
+    ours.statusLine = { type: "command", command: `sh "${script}"`, padding: 0, refreshInterval: 2 };
   }
   const current = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : {};
   backup(file);
@@ -171,9 +175,13 @@ function main() {
   installFile("claude/CLAUDE.md", path.join(claudeDir, "CLAUDE.md"));
   installFile("pi/AGENTS.md", path.join(piDir, "AGENTS.md"));
   installFile("claude/themes/retro-clean.json", path.join(claudeDir, "themes", "retro-clean.json"));
+  installFile("claude/claude-teal.omp.json", path.join(claudeDir, "claude-teal.omp.json"));
   if (win) {
     installFile("claude/claude-statusline.ps1", path.join(claudeDir, "claude-statusline.ps1"));
-    installFile("claude/claude-teal.omp.json", path.join(claudeDir, "claude-teal.omp.json"));
+  } else {
+    const shDest = path.join(claudeDir, "claude-statusline.sh");
+    installFile("claude/claude-statusline.sh", shDest);
+    fs.chmodSync(shDest, 0o755);
   }
   console.log("Settings:");
   const settings = installSettings();

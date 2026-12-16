@@ -48,9 +48,9 @@ Check; use `handoff` when switching harnesses.
   response -> UI state flow, including reload/re-login and idempotency. Prefer
   observable errors over silent success.
 - **Environment & Safety:** Prefer `pnpm` for JS/TS unless the repo clearly uses
-  another manager. Use Windows / Git Bash-compatible commands (watch Windows vs
-  WSL paths). Ask before destructive data ops, credential/account changes, or
-  production/cost-bearing deploys.
+  another manager. Match the host OS shell (Windows/Git Bash/WSL, Linux, or
+  macOS) and watch cross-boundary paths. Ask before destructive data ops,
+  credential/account changes, or production/cost-bearing deploys.
 - **Delegation:** Delegate independent tasks to native subagents (or `/summon`
   for multi-tier work) using the active harness's configured model/effort—never
   hardcode stale model IDs. For `moogle-review`, never silently retry or fall

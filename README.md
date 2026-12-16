@@ -26,7 +26,7 @@ it's safe to run again:
 - **shared coding preferences** (`pi/AGENTS.md` → `~/.pi/agent/AGENTS.md`): pi uses it too, and it's harmless if you don't have pi
 - **settings** (`claude/settings.json` → `~/.claude/settings.json`): opus, high effort, plugins, marketplaces, theme and env vars (mouse clicks and alternate screen off)
 - **theme** (`claude/themes/retro-clean.json` → `~/.claude/themes/`): retro clean, a warm dark palette
-- **status line** (`claude/claude-statusline.ps1`, `claude/claude-teal.omp.json` → `~/.claude/`): windows only. two lines with folder, git branch, model, effort, a context gauge and cost. needs powershell 7 (`pwsh`) and [oh-my-posh](https://ohmyposh.dev) (`winget install JanDeDobbeleer.OhMyPosh`)
+- **status line** (`claude/claude-statusline.ps1` on Windows, `claude/claude-statusline.sh` on Linux/macOS, plus `claude/claude-teal.omp.json` → `~/.claude/`): two-section bar with folder, git branch, model, effort, a context gauge and cost. needs [oh-my-posh](https://ohmyposh.dev) (and `pwsh` on Windows); prints nothing if oh-my-posh isn't installed
 - **skills** (`skills/` → `~/.agents/skills/`): 10 focused, high-signal skills shared by every agent — `/nerd-mode` (6 domain playbooks + named principles), `/handoff`, `/correct`, `/sharpen`, `/summon`, `/moogle-review`, `vibe-security`, `unslop`, `humanizer`, and `reverse-engineer-anything`
 
 ### plugins
