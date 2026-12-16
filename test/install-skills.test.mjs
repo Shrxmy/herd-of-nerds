@@ -56,3 +56,22 @@ test("existing folders are left alone and re-running is safe", () => {
   assert.ok(fs.existsSync(path.join(d.piSkills, "keep.txt")));
   assert.equal(real(path.join(d.claudeSkills, "a")), real(path.join(d.hub, "a")));
 });
+
+test("removed managed skills are pruned from hub and Claude symlinks without touching third-party skills", () => {
+  const { d } = setup();
+  // Third-party skill in hub that herd-of-nerds does not own.
+  fs.mkdirSync(path.join(d.hub, "third-party"), { recursive: true });
+  fs.writeFileSync(path.join(d.hub, "third-party", "SKILL.md"), "ext\n");
+
+  installSkills(d, quiet);
+  assert.ok(fs.existsSync(path.join(d.hub, "b", "SKILL.md")));
+  assert.ok(fs.lstatSync(path.join(d.claudeSkills, "b")).isSymbolicLink());
+
+  // Remove "b" from repo and re-install: "b" should be pruned, "third-party" untouched.
+  fs.rmSync(path.join(d.sharedSrc, "b"), { recursive: true, force: true });
+  installSkills(d, quiet);
+  assert.ok(!fs.existsSync(path.join(d.hub, "b")));
+  assert.ok(!fs.existsSync(path.join(d.claudeSkills, "b")));
+  assert.ok(fs.existsSync(path.join(d.hub, "third-party", "SKILL.md")));
+  assert.ok(fs.existsSync(path.join(d.hub, "a", "SKILL.md")));
+});

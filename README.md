@@ -27,7 +27,7 @@ it's safe to run again:
 - **settings** (`claude/settings.json` → `~/.claude/settings.json`): opus, high effort, plugins, marketplaces, theme and env vars (mouse clicks and alternate screen off)
 - **theme** (`claude/themes/retro-clean.json` → `~/.claude/themes/`): retro clean, a warm dark palette
 - **status line** (`claude/claude-statusline.ps1`, `claude/claude-teal.omp.json` → `~/.claude/`): windows only. two lines with folder, git branch, model, effort, a context gauge and cost. needs powershell 7 (`pwsh`) and [oh-my-posh](https://ohmyposh.dev) (`winget install JanDeDobbeleer.OhMyPosh`)
-- **skills** (`skills/` → `~/.agents/skills/`): 26 of them (api design, refactoring, data/ml, docs, security audits, ui polish, humanizer, microsoft foundry, reverse engineering, `/summon`, `/moogle-review`, …), in one folder every agent can use
+- **skills** (`skills/` → `~/.agents/skills/`): 10 focused, high-signal skills shared by every agent — `/nerd-mode` (6 domain playbooks + named principles), `/handoff`, `/correct`, `/sharpen`, `/summon`, `/moogle-review`, `vibe-security`, `unslop`, `humanizer`, and `reverse-engineer-anything`
 
 ### plugins
 
@@ -91,5 +91,6 @@ bundled third-party skills keep their own licenses:
 - [`humanizer`](https://github.com/blader/humanizer): MIT, by Siqi Chen (`LICENSE` included)
 - `microsoft-foundry`: MIT, by Microsoft ([microsoft/azure-skills](https://github.com/microsoft/azure-skills))
 - `reverse-engineer-anything`: MIT, from [morluto/rea](https://github.com/morluto/rea)
+- `nerd-mode`, `correct`, `sharpen`: inspired by Lauren Tan's [`pstack`](https://github.com/cursor/plugins) (`/poteto-mode`, `/correct`, `/sharpen`), adapted for cross-harness use
 
 plugins install from their own upstream repos.
