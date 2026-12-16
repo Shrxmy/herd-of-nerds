@@ -71,20 +71,75 @@ const lexists = (p) => { try { fs.lstatSync(p); return true; } catch { return fa
 // Directory links: junctions on Windows (no admin needed); the type is ignored elsewhere.
 const link = (target, at) => fs.symlinkSync(target, at, "junction");
 
+// Generic persona skills retired in the pstack-style overhaul; pruned from hub + Claude symlinks on install.
+export const RETIRED_SKILLS = [
+  "api-developer", "backend-architect", "frontend-architect", "system-architect",
+  "expert-refactor", "performance-engineer",
+  "data-analyst", "data-scientist-agent", "jupyter-notebook",
+  "machine-learning-expert", "ml-engineer",
+  "deep-research-agent", "literature-reviewer", "document-creator",
+  "technical-writer", "requirements-analyst",
+  "learning-guide", "microsoft-foundry", "senior-devops", "tech-stack-researcher",
+];
+
 // Shared skills live once in `hub` (~/.agents/skills, read natively by agy/opencode/codex); Claude and pi link to it.
-// Claude-only skills (claudeSrc) are copied into Claude's folder. Anything that already exists is left alone.
+// Claude-only skills (claudeSrc) are copied into Claude's folder. Removed repo skills are pruned safely without touching third-party skills.
 export function installSkills(d, log = console.log) {
   fs.mkdirSync(d.hub, { recursive: true });
   fs.mkdirSync(d.claudeSkills, { recursive: true });
-  for (const name of fs.readdirSync(d.sharedSrc)) {
+
+  const currentShared = fs.readdirSync(d.sharedSrc).filter((name) =>
+    fs.statSync(path.join(d.sharedSrc, name)).isDirectory()
+  );
+  const currentSet = new Set(currentShared);
+  const manifestPath = path.join(d.hub, ".herd-of-nerds-managed.json");
+  let prevManaged = [];
+  if (fs.existsSync(manifestPath)) {
+    try { prevManaged = JSON.parse(fs.readFileSync(manifestPath, "utf8")).skills ?? []; } catch { prevManaged = []; }
+  }
+
+  // Prune anything previously managed by this repo (or explicitly retired) that is no longer in sharedSrc.
+  const toPrune = new Set([
+    ...prevManaged.filter((name) => !currentSet.has(name)),
+    ...(d.prune ?? []).filter((name) => !currentSet.has(name)),
+  ]);
+  for (const name of toPrune) {
     const inHub = path.join(d.hub, name);
-    if (lexists(inHub)) log(`  skipped skill ${name} (already in ${d.hub})`);
-    else { fs.cpSync(path.join(d.sharedSrc, name), inHub, { recursive: true }); log(`  installed skill ${name}`); }
+    if (lexists(inHub)) {
+      fs.rmSync(inHub, { recursive: true, force: true });
+      log(`  pruned skill ${name} from ${d.hub}`);
+    }
+    const inClaude = path.join(d.claudeSkills, name);
+    // Only remove symlinks/junctions in Claude's skills dir; never delete a user's own local skill folder.
+    if (lexists(inClaude) && fs.lstatSync(inClaude).isSymbolicLink()) {
+      fs.rmSync(inClaude, { recursive: true, force: true });
+      log(`  unlinked Claude skill ${name}`);
+    }
+  }
+
+  const newlyManaged = new Set(prevManaged.filter((name) => currentSet.has(name)));
+  for (const name of currentShared) {
+    const inHub = path.join(d.hub, name);
+    if (lexists(inHub)) {
+      if (newlyManaged.has(name)) {
+        fs.rmSync(inHub, { recursive: true, force: true });
+        fs.cpSync(path.join(d.sharedSrc, name), inHub, { recursive: true });
+        log(`  updated skill ${name}`);
+      } else {
+        log(`  skipped skill ${name} (already in ${d.hub})`);
+      }
+    } else {
+      fs.cpSync(path.join(d.sharedSrc, name), inHub, { recursive: true });
+      newlyManaged.add(name);
+      log(`  installed skill ${name}`);
+    }
     const inClaude = path.join(d.claudeSkills, name);
     // Claude already gets these from a plugin (e.g. /humanizer:humanizer); a second copy would show up twice.
     if (lexists(inClaude) || d.claudeViaPlugin?.includes(name)) continue;
     link(inHub, inClaude);
   }
+  fs.writeFileSync(manifestPath, JSON.stringify({ skills: [...newlyManaged].sort() }, null, 2) + "\n");
+
   for (const name of fs.existsSync(d.claudeSrc) ? fs.readdirSync(d.claudeSrc) : []) {
     const target = path.join(d.claudeSkills, name);
     if (lexists(target)) { log(`  skipped Claude skill ${name} (already exists)`); continue; }
@@ -130,6 +185,7 @@ function main() {
     claudeSkills: path.join(claudeDir, "skills"),
     piSkills: path.join(piDir, "skills"),
     claudeViaPlugin: ["humanizer"],
+    prune: RETIRED_SKILLS,
   });
   console.log("Plugins:");
   installPlugins(settings);
