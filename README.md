@@ -64,7 +64,18 @@ a moogle carries your change to another model and brings back a code review. any
 
 the reviewer runs in print mode in an empty temp folder with its tools off where the harness lets me (agy gets a sandboxed terminal instead), so it only sees the snapshot you send. it's **not** a secret scanner though, so never send it credentials.
 
+every completed review is saved first to `.moogle-reviews/<timestamp>_<harness>_<model>.md` in the current project (override with `--out <dir>`). once the file is safely written, `agy` review runs clean up their own ephemeral conversation so chats don't stack (pass `--keep-chat` to keep it; failed runs never delete the chat).
+
 `CLAUDE.md` also has claude ask for one automatic review before finishing big changes (auth, data, apis, multi-file refactors). if you don't name a reviewer it uses `agy gemini-4-neon` on high. if the review fails it says so instead of quietly trying another model.
+
+## /nerd-mode, /handoff, /correct, /sharpen
+
+inspired by lauren tan's [`pstack`](https://github.com/cursor/plugins), rebuilt to work across claude code, pi, agy and codex:
+
+- **`/nerd-mode`**: master router with 6 playbooks (`bugfix`, `feature`, `ui-fix`, `ml-experiment`, `systems-emu`, `refactor`) and named steering principles (`prove-it-works`, `repro-first`, `root-cause`, `elegance-first`, `narrow-diff`, `no-hardcoded-data`, `research-first`, `deslop`). forbids calling a task done from a green build alone.
+- **`/handoff`** (and **`/resume`**): standardized `PROGRESS.md` snapshot (branch/sha, verified working, failing repros, next exact step) for lossless switching between harnesses.
+- **`/correct`**: turns a recurring bug into a structural guard (types, assertions, regression tests, lint rules) so it can't come back.
+- **`/sharpen`**: deepens a vague 1-liner into a 5-line spec card and done check before touching code.
 
 ## not in here
 
