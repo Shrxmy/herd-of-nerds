@@ -7,7 +7,7 @@ description: Get one independent code review from any model on any harness (agy/
 
 A moogle carries your change to another model and brings back its review. The reviewer only sees the snapshot you send.
 
-`S` = the folder containing this SKILL.md. Run: `python -I "<S>/bin/review.py" <harness> <model> "<snapshot-file>" [--effort <e>] [--focus "<text>"]` (works from bash, PowerShell and cmd; run it with `-h` for details).
+`S` = the folder containing this SKILL.md. Run: `python -I "<S>/bin/review.py" <harness> <model> "<snapshot-file>" [--effort <e>] [--focus "<text>"] [--out <dir>] [--keep-chat]` (works from bash, PowerShell and cmd; run it with `-h` for details).
 
 ## 1. Pick the reviewer
 
@@ -28,6 +28,7 @@ A moogle carries your change to another model and brings back its review. The re
 ## 3. Run it
 
 - One call. The reviewer runs in print mode in an empty temp folder with tools off where the harness allows it. agy can't take stdin, so it reads the snapshot from a file there in a sandboxed terminal. opencode gets a deny-all permissions rule (not yet verified live), so prefer another harness for private code.
+- Completed reviews are automatically saved to `.moogle-reviews/<timestamp>_<harness>_<model>.md` inside the current project (override with `--out <dir>`). For `agy`, once the file is verified written, `review.py` deletes only that single ephemeral review conversation so AGY chats don't stack (pass `--keep-chat` to keep it). If the review or file write fails, the chat is never deleted.
 - Each review uses that provider's allowance and sends the snapshot to that provider. The free opencode/OpenRouter models may log prompts: don't send private code there unless the user agreed.
 - On `REVIEW FAILED`: never retry automatically, switch model/harness, or fall back to a paid API. Tell the user no review completed and why; label any review you do yourself instead as your own.
 
