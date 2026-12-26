@@ -48,7 +48,7 @@ class ScopeTest(unittest.TestCase):
         rc, out = self.s("check-clean")
         self.assertEqual((rc, "dirty: 1" in out), (1, True))
         (self.p / "untracked file.txt").unlink()
-        git(self.p, "checkout", "-q", "-b", "main")
+        git(self.p, "checkout", "-q", "-B", "main")  # -B: main may already exist when init.defaultBranch=main
         rc, out = self.s("check-clean")
         self.assertEqual((rc, "protected-branch: main" in out), (1, True))
 

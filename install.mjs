@@ -33,11 +33,41 @@ function backup(file) {
   console.log(`  backed up ${file}`);
 }
 
-function installFile(from, to) {
+const lexists = (p) => { try { fs.lstatSync(p); return true; } catch { return false; } };
+const same = (a, b) => fs.readFileSync(a, "utf8") === b;
+
+// Leaves an up-to-date file alone so reruns don't pile up .bak files, and drops a symlink instead of
+// writing through it into whatever it points at (like a hand-made link to the shared AGENTS.md).
+export function writeIfChanged(to, text, log = console.log) {
+  if (lexists(to) && fs.lstatSync(to).isSymbolicLink()) fs.rmSync(to);
+  else if (fs.existsSync(to) && same(to, text)) return log(`  ${to} is up to date`);
+  else backup(to);
   fs.mkdirSync(path.dirname(to), { recursive: true });
-  backup(to);
-  fs.copyFileSync(path.join(repo, from), to);
-  console.log(`  installed ${to}`);
+  fs.writeFileSync(to, text);
+  log(`  wrote ${to}`);
+}
+
+function installFile(from, to) {
+  writeIfChanged(to, fs.readFileSync(path.join(repo, from), "utf8"));
+}
+
+// codex reads AGENTS.md as-is, so a link keeps it live. Windows without symlink rights gets a copy.
+export function linkRules(target, to, log = console.log) {
+  const real = (p) => { try { return fs.realpathSync(p); } catch { return null; } };
+  if (lexists(to) && fs.lstatSync(to).isSymbolicLink()) {
+    if (real(to) && real(to) === real(target)) return log(`  ${to} already links to ${target}`);
+    fs.rmSync(to);
+  } else if (fs.existsSync(to)) {
+    if (!same(to, fs.readFileSync(target, "utf8"))) backup(to); // an identical earlier copy needs no backup
+    fs.rmSync(to);
+  }
+  try {
+    fs.symlinkSync(target, to, "file");
+    log(`  linked ${to} -> ${target}`);
+  } catch (e) {
+    fs.copyFileSync(target, to);
+    log(`  copied ${target} to ${to} (${e.code}; rerun after editing AGENTS.md)`);
+  }
 }
 
 // Windows needs a shell to launch .cmd shims (npm-installed claude/pnpm); quoting there covers paths with spaces.
@@ -65,13 +95,11 @@ function installSettings() {
     ours.statusLine = { type: "command", command: `sh "${script}"`, padding: 0, refreshInterval: 2 };
   }
   const current = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : {};
-  backup(file);
-  fs.writeFileSync(file, JSON.stringify(merge(current, ours), null, 2) + "\n");
+  writeIfChanged(file, JSON.stringify(merge(current, ours), null, 2) + "\n");
   console.log(`  merged ${file} (your hooks and other keys are kept)`);
   return ours;
 }
 
-const lexists = (p) => { try { fs.lstatSync(p); return true; } catch { return false; } };
 // Directory links: junctions on Windows (no admin needed); the type is ignored elsewhere.
 const link = (target, at) => fs.symlinkSync(target, at, "junction");
 
@@ -182,6 +210,18 @@ function main() {
     const shDest = path.join(claudeDir, "claude-statusline.sh");
     installFile("claude/claude-statusline.sh", shDest);
     fs.chmodSync(shDest, 0o755);
+  }
+  console.log("Other agents:");
+  const shared = fs.readFileSync(path.join(repo, "pi", "AGENTS.md"), "utf8").trimEnd();
+  const rules = (dir) => path.join(repo, dir, "adaptations.md");
+  const agents = [
+    [path.join(home, ".codex"), (dir) => linkRules(path.join(piDir, "AGENTS.md"), path.join(dir, "AGENTS.md"))],
+    [path.join(home, ".gemini", "config"), (dir) => writeIfChanged(path.join(dir, "GEMINI.md"), `${shared}\n\n${fs.readFileSync(rules("agy"), "utf8")}`)],
+    [path.join(home, ".config", "opencode"), (dir) => writeIfChanged(path.join(dir, "AGENTS.md"), `${shared}\n\n${fs.readFileSync(rules("opencode"), "utf8")}`)],
+  ];
+  for (const [dir, install] of agents) {
+    if (fs.existsSync(dir)) install(dir);
+    else console.log(`  skipped ${dir} (not installed)`);
   }
   console.log("Settings:");
   const settings = installSettings();

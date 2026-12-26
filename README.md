@@ -24,6 +24,7 @@ it's safe to run again:
 
 - **instructions** (`claude/CLAUDE.md` → `~/.claude/CLAUDE.md`): imports `~/.pi/agent/AGENTS.md` and adapts it to claude code
 - **shared coding preferences** (`pi/AGENTS.md` → `~/.pi/agent/AGENTS.md`): pi uses it too, and it's harmless if you don't have pi
+- **the other agents' rules**, only for the ones you have installed: `~/.codex/AGENTS.md` links to the shared file. agy and opencode can't `@import`, so `~/.gemini/config/GEMINI.md` and `~/.config/opencode/AGENTS.md` get the shared file pasted in with their own section on the end (`agy/adaptations.md`, `opencode/adaptations.md`). those two get rebuilt on every install, so rerun it after editing `AGENTS.md`
 - **settings** (`claude/settings.json` → `~/.claude/settings.json`): opus, high effort, plugins, marketplaces, theme and env vars (mouse clicks and alternate screen off)
 - **theme** (`claude/themes/retro-clean.json` → `~/.claude/themes/`): retro clean, a warm dark palette
 - **status line** (`claude/claude-statusline.ps1` on Windows, `claude/claude-statusline.sh` on Linux/macOS, plus `claude/claude-teal.omp.json` → `~/.claude/`): two-section bar with folder, git branch, model, effort, a context gauge and cost. needs [oh-my-posh](https://ohmyposh.dev) (and `pwsh` on Windows); prints nothing if oh-my-posh isn't installed
